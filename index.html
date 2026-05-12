@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TorchGuard — Reusable Delivery Accelerator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-2: #fcfcfd;
+      --text: #101828;
+      --text-2: #475467;
+      --text-3: #667085;
+      --border: #e4e7ec;
+      --border-2: #d0d5dd;
+      --accent: #c2410c;
+      --accent-2: #9a3412;
+      --accent-soft: #fff4ed;
+      --blue: #175cd3;
+      --blue-soft: #eff4ff;
+      --green: #027a48;
+      --green-soft: #ecfdf3;
+      --amber: #b54708;
+      --amber-soft: #fffaeb;
+      --shadow: 0 12px 40px rgba(16,24,40,.08);
+      --display: 'Source Serif 4', Georgia, serif;
+      --body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg,#fafbfc 0%,#f7f8fa 100%);
+      color: var(--text);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(247,248,250,.82);
+      border-bottom: 1px solid rgba(208,213,221,.7);
+    }
+    .topbar-inner {
+      display:flex; align-items:center; justify-content:space-between;
+      min-height: 72px; gap: 20px;
+    }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:700; }
+    .brand-mark { width:32px; height:32px; }
+    .brand-copy { display:flex; flex-direction:column; line-height:1.05; }
+    .brand-copy small { color:var(--text-3); font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
+    .nav { display:flex; gap:20px; color:var(--text-2); font-size:14px; }
+    .nav a:hover { color: var(--accent); }
+
+    .hero { padding: 64px 0 36px; }
+    .hero-grid {
+      display:grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: stretch;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero-main { padding: 40px; background: linear-gradient(180deg,#fff 0%,#fcfcfd 100%); }
+    .eyebrow {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .14em;
+      color: var(--accent); font-weight: 700; margin-bottom: 18px;
+    }
+    h1 {
+      font-family: var(--display); font-size: clamp(46px, 7vw, 88px); line-height: .98;
+      letter-spacing: -.04em; margin: 0 0 18px;
+    }
+    .hero-main .sub {
+      font-size: 22px; line-height: 1.35; color: var(--text-2); max-width: 780px; margin: 0 0 24px;
+    }
+    .hero-main .sub em { color: var(--accent); font-style: italic; }
+    .hero-note {
+      display:flex; flex-wrap:wrap; gap:10px; margin: 26px 0 30px;
+    }
+    .pill {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+      border:1px solid var(--border-2); background:#fff; font-size:12px; color:var(--text-2); font-weight:600;
+    }
+    .pill.accent { background: var(--accent-soft); border-color:#fdba74; color: var(--accent); }
+    .hero-cta { display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .mini-stat {
+      padding: 18px 18px 16px; border:1px solid var(--border); border-radius:18px; background: var(--surface-2);
+    }
+    .mini-stat strong { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+    .mini-stat span { font-size:15px; line-height:1.45; color:var(--text); }
+
+    .hero-side { padding: 28px; display:flex; flex-direction:column; gap: 18px; }
+    .side-panel {
+      padding: 22px; border:1px solid var(--border); border-radius:20px; background: var(--surface-2);
+    }
+    .side-panel h3 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); }
+    .side-panel p { margin:0; color:var(--text-2); line-height:1.6; font-size:14px; }
+    .side-panel ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+    .side-panel li {
+      position:relative; padding-left:18px; font-size:14px; color:var(--text-2); line-height:1.55;
+    }
+    .side-panel li::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); position:absolute; left:0; top:8px; }
+
+    section { padding: 22px 0; }
+    .section-header { display:flex; justify-content:space-between; gap:20px; align-items:end; margin-bottom: 18px; }
+    .section-header h2 {
+      margin:0; font-family:var(--display); font-size: clamp(30px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -.03em;
+    }
+    .section-header p { margin:0; max-width: 540px; color: var(--text-2); line-height:1.6; }
+
+    .problem-grid { display:grid; grid-template-columns: repeat(4,1fr); gap:18px; }
+    .problem {
+      padding: 22px; background: var(--surface); border:1px solid var(--border); border-radius:20px;
+    }
+    .problem .kicker { font-size:11px; color:var(--accent); font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; }
+    .problem h3 { margin:0 0 10px; font-size:20px; }
+    .problem p { margin:0; color:var(--text-2); font-size:14px; line-height:1.6; }
+
+    .agents-wrap { padding: 28px; }
+    .agents-grid { display:grid; grid-template-columns: repeat(4,1fr); gap:16px; }
+    .agent {
+      border:1px solid var(--border); border-radius:18px; padding: 22px; background:linear-gradient(180deg,#fff 0%,#fcfcfd 100%);
+      position:relative; overflow:hidden;
+    }
+    .agent::before { content:''; position:absolute; inset:0 auto auto 0; height:4px; width:100%; background: var(--accent); }
+    .agent .num { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); font-weight:700; margin-bottom:12px; }
+    .agent h3 { margin:0 0 10px; font-family:var(--display); font-size:25px; }
+    .agent p { margin:0 0 12px; font-size:14px; line-height:1.6; color:var(--text-2); }
+    .agent .stage { color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
+
+    .callout {
+      margin-top:18px; padding:18px 20px; border-radius:18px; border:1px solid #fedf89; background: var(--amber-soft);
+      color: var(--text); line-height:1.6; font-size:14px;
+    }
+    .callout strong { color:var(--amber); text-transform:uppercase; letter-spacing:.12em; font-size:11px; display:block; margin-bottom:6px; }
+
+    .proof-grid { display:grid; grid-template-columns: .95fr 1.05fr; gap:20px; }
+    .proof-card, .reuse-card, .phase-card, .diff-card, .ask-card { padding: 28px; }
+    .proof-card ul, .reuse-card ul, .ask-card ul { list-style:none; padding:0; margin:0; display:grid; gap:14px; }
+    .proof-card li, .reuse-card li, .ask-card li { padding-left: 20px; position:relative; color:var(--text-2); line-height:1.6; font-size:14px; }
+    .proof-card li::before, .reuse-card li::before, .ask-card li::before { content:'→'; position:absolute; left:0; color:var(--accent); font-weight:800; }
+    .proof-card li strong, .reuse-card li strong, .ask-card li strong { color:var(--text); }
+
+    .phase-table { width:100%; border-collapse: collapse; }
+    .phase-table th, .phase-table td { text-align:left; padding:16px 0; border-bottom:1px solid var(--border); vertical-align:top; }
+    .phase-table th { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+    .phase-table td { font-size:14px; line-height:1.55; color:var(--text-2); }
+    .phase-table td strong { color:var(--text); }
+    .phase-table tr:last-child td { border-bottom:none; }
+
+    .reuse-layout { display:grid; grid-template-columns: 1.1fr .9fr; gap:20px; }
+    .metric-stack { display:grid; gap:14px; }
+    .metric {
+      padding:22px; border:1px solid var(--border); border-radius:18px; background: linear-gradient(180deg,#fff 0%,#fcfcfd 100%);
+    }
+    .metric .label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); font-weight:700; margin-bottom:8px; }
+    .metric .value { font-family:var(--display); font-size:28px; line-height:1.05; letter-spacing:-.02em; margin-bottom:8px; }
+    .metric p { margin:0; font-size:14px; color:var(--text-2); line-height:1.6; }
+
+    .diff-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap:20px; }
+    .diff-table { width:100%; border-collapse:collapse; }
+    .diff-table th, .diff-table td { text-align:left; padding:14px 0; border-bottom:1px solid var(--border); vertical-align:top; }
+    .diff-table th { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+    .diff-table td { font-size:14px; line-height:1.55; color:var(--text-2); }
+    .diff-table td strong { color:var(--text); }
+    .edge { color: var(--accent); font-weight:700; }
+
+    .ask-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap:20px; }
+    .ask-card.primary { background: linear-gradient(90deg,var(--accent-soft) 0%,#fff 52%); border-left:4px solid var(--accent); }
+    .ask-card h3, .proof-card h3, .reuse-card h3, .phase-card h3, .diff-card h3 {
+      margin:0 0 16px; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--accent);
+    }
+    .quote {
+      padding:24px; border-radius:22px; background: var(--blue-soft); border:1px solid #b2ddff;
+    }
+    .quote p { margin:0; color:var(--text); font-size:18px; line-height:1.55; }
+    .quote p strong { color: var(--blue); }
+
+    .footer {
+      padding: 26px 0 48px; color:var(--text-3); font-size:13px;
+    }
+    .footer-inner {
+      border-top:1px solid var(--border); padding-top:20px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid, .proof-grid, .reuse-layout, .diff-grid, .ask-grid { grid-template-columns: 1fr; }
+      .problem-grid, .agents-grid, .hero-cta { grid-template-columns: 1fr 1fr; }
+      .nav { display:none; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: min(var(--max), calc(100% - 24px)); }
+      .hero { padding-top: 28px; }
+      .hero-main, .hero-side, .agents-wrap, .proof-card, .reuse-card, .phase-card, .diff-card, .ask-card { padding: 22px; }
+      .problem-grid, .agents-grid, .hero-cta { grid-template-columns: 1fr; }
+      .topbar-inner { min-height: 62px; }
+      h1 { font-size: 46px; }
+      .hero-main .sub { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 3 L35 9 L35 21 C35 30 28.5 36.5 20 39 C11.5 36.5 5 30 5 21 L5 9 Z" stroke="#101828" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+          <path d="M20 12 C17 16 16 19 16 22 C16 25.5 18 28 20 28.5 C22 28 24 25.5 24 22 C24 19 22.5 17 21 14.5 C20.5 13.5 20 13 20 12 Z" fill="#c2410c"/>
+          <path d="M19.5 19 C18.5 21 18 22.5 18 24 C18 25.5 19 26.5 20 26.5 C21 26.5 22 25.5 22 24 C22 22.5 21.5 21.5 20.5 20 Z" fill="#f97316"/>
+        </svg>
+        <div class="brand-copy">
+          <span>TorchGuard</span>
+          <small>by TechTorch</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#why">Why now</a>
+        <a href="#model">How it works</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#proof">Proof point</a>
+        <a href="#reuse">Reusable value</a>
+        <a href="#ask">The ask</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="card hero-main">
+          <div class="eyebrow">Reusable delivery accelerator · validated on MiniMed first</div>
+          <h1>TorchGuard</h1>
+          <p class="sub">A <em>config-driven delivery accelerator</em> for TechTorch client engagements — standardising review, deployment guardrails, and release control across regulated delivery programmes.</p>
+          <div class="hero-note">
+            <span class="pill accent">Reusable across clients</span>
+            <span class="pill">MiniMed = proving ground</span>
+            <span class="pill">Human-gated by design</span>
+            <span class="pill">Audit-first delivery</span>
+          </div>
+          <div class="hero-cta">
+            <div class="mini-stat">
+              <strong>Positioning</strong>
+              <span>Not a MiniMed-specific tool. A reusable accelerator TechTorch can apply engagement to engagement.</span>
+            </div>
+            <div class="mini-stat">
+              <strong>Phase 1</strong>
+              <span>Start with Reviewer on MiniMed, then extend into Fixer, Test Generator, and Promoter on evidence.</span>
+            </div>
+            <div class="mini-stat">
+              <strong>Why it matters</strong>
+              <span>Better delivery control, less hero-engineer dependence, faster setup, stronger repeatability.</span>
+            </div>
+          </div>
+        </div>
+        <aside class="card hero-side">
+          <div class="side-panel">
+            <h3>What it solves</h3>
+            <ul>
+              <li>Inconsistent code review quality across engagements</li>
+              <li>Release-day tension, manual deployment fragility, unclear guardrails</li>
+              <li>Knowledge concentrated in a few senior engineers</li>
+              <li>Repeated CI/CD scaffolding effort on every new client</li>
+            </ul>
+          </div>
+          <div class="side-panel">
+            <h3>What it is not</h3>
+            <p>Not just a coding assistant, not only a review bot, and not a MiniMed-only workaround. TorchGuard is delivery infrastructure for how TechTorch executes.</p>
+          </div>
+          <div class="side-panel">
+            <h3>Core thesis</h3>
+            <p>MiniMed gives TechTorch a live, high-rigor environment to prove the model. The value comes from carrying the accelerator and its patterns into future clients.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="shell">
+        <div class="section-header">
+          <h2>Why now</h2>
+          <p>TechTorch is already seeing the same delivery pressures repeat: release coordination, review bottlenecks, configuration risk, and uneven operational discipline across engagements.</p>
+        </div>
+        <div class="problem-grid">
+          <article class="problem">
+            <div class="kicker">Delivery pain</div>
+            <h3>Manual review gates</h3>
+            <p>Senior reviewers remain the bottleneck for quality, consistency, and judgment-heavy approvals.</p>
+          </article>
+          <article class="problem">
+            <div class="kicker">Operational risk</div>
+            <h3>Release fragility</h3>
+            <p>Deployments still rely on manual controls, tribal knowledge, and variable rollback discipline.</p>
+          </article>
+          <article class="problem">
+            <div class="kicker">Repeat cost</div>
+            <h3>Rebuilding the same patterns</h3>
+            <p>Each new client engagement recreates portions of CI/CD scaffolding, review guidance, and release guardrails.</p>
+          </article>
+          <article class="problem">
+            <div class="kicker">Strategic gap</div>
+            <h3>Services without compounding IP</h3>
+            <p>Without reusable internal accelerators, each engagement starts too close to zero.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="model">
+      <div class="shell card agents-wrap">
+        <div class="section-header">
+          <h2>How TorchGuard works</h2>
+          <p>A multi-agent layer over standard CI/CD, driven by reusable configuration and human gates where judgment still matters.</p>
+        </div>
+        <div class="agents-grid">
+          <article class="agent">
+            <div class="num">Agent 01</div>
+            <h3>Reviewer</h3>
+            <p>Applies client-specific review rules to every pull request. Enforces standards, common defect checks, and regulated delivery expectations.</p>
+            <div class="stage">Phase 1 focus</div>
+          </article>
+          <article class="agent">
+            <div class="num">Agent 02</div>
+            <h3>Fixer</h3>
+            <p>Auto-resolves high-confidence review issues and proposes patches as suggested changes, still under human approval.</p>
+            <div class="stage">Roadmap</div>
+          </article>
+          <article class="agent">
+            <div class="num">Agent 03</div>
+            <h3>Test Generator</h3>
+            <p>Maintains baseline unit and integration coverage as code changes, freeing QA specialists to focus on harder problems.</p>
+            <div class="stage">Roadmap</div>
+          </article>
+          <article class="agent">
+            <div class="num">Agent 04</div>
+            <h3>Promoter</h3>
+            <p>Handles build, packaging, verification, snapshot and deployment flow while preserving UAT and production approvals.</p>
+            <div class="stage">Roadmap</div>
+          </article>
+        </div>
+        <div class="callout"><strong>Operating model</strong> TorchGuard is reusable because the logic lives in configuration and conventions — client rules in documents like <code>REVIEW.md</code> and a project-level config layer — rather than being hard-coded for one programme.</div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="shell">
+        <div class="section-header">
+          <h2>Architecture</h2>
+          <p>TorchGuard sits as a reusable control layer over TechTorch delivery tooling, using configuration, policy, and human-gated automation rather than hard-coded client-specific logic.</p>
+        </div>
+        <div class="diff-grid">
+          <div class="card diff-card">
+            <h3>Logical architecture</h3>
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Role in the model</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Source systems</strong></td>
+                  <td>Git repositories, pull requests, pipelines, tickets, release metadata, and project documentation provide the operating context.</td>
+                </tr>
+                <tr>
+                  <td><strong>Config and policy layer</strong></td>
+                  <td>Client-specific rules live in reusable documents and config files such as <code>REVIEW.md</code>, release policies, quality thresholds, and environment rules.</td>
+                </tr>
+                <tr>
+                  <td><strong>TorchGuard agent layer</strong></td>
+                  <td>Reviewer, Fixer, Test Generator, and Promoter interpret project context and propose actions within defined boundaries.</td>
+                </tr>
+                <tr>
+                  <td><strong>Human approval layer</strong></td>
+                  <td>Senior engineers and release owners remain in control for approval, exception handling, and production gates.</td>
+                </tr>
+                <tr>
+                  <td><strong>Audit and evidence layer</strong></td>
+                  <td>Every review, suggestion, promotion step, and override is logged to create a repeatable audit trail across engagements.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card diff-card">
+            <h3>Execution flow</h3>
+            <ul class="ask-card" style="padding:0; border:none; background:none;">
+              <li><strong>Step 1.</strong> A PR, build event, or release trigger enters the pipeline.</li>
+              <li><strong>Step 2.</strong> TorchGuard loads project rules, quality standards, and client-specific delivery constraints.</li>
+              <li><strong>Step 3.</strong> The relevant agent assesses code, tests, release readiness, or promotion eligibility.</li>
+              <li><strong>Step 4.</strong> High-confidence actions are proposed with evidence, while higher-risk steps wait for human approval.</li>
+              <li><strong>Step 5.</strong> Outcomes, approvals, and exceptions are captured for auditability and reuse across future clients.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><strong>Design principle</strong> The architecture is deliberately layered so that TechTorch can reuse the same operating model across clients while only swapping the configuration, policies, and project conventions that make each engagement different.</div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="shell proof-grid">
+        <div class="card proof-card">
+          <h3>Why MiniMed is the first proving ground</h3>
+          <ul>
+            <li><strong>Live delivery pressure.</strong> MiniMed has real release risk, real reviewers, and real operational consequences.</li>
+            <li><strong>Existing CI/CD foundation.</strong> The engagement already uses gated delivery patterns TorchGuard can formalise and strengthen.</li>
+            <li><strong>Regulated-client rigor.</strong> Auditability, review discipline, and release controls matter more here than in a lightweight pilot.</li>
+            <li><strong>Credible validation path.</strong> Success on MiniMed produces evidence that TorchGuard can travel to other TechTorch clients.</li>
+          </ul>
+        </div>
+        <div class="card phase-card">
+          <h3>Phase 1: validate on MiniMed, build for reuse</h3>
+          <table class="phase-table">
+            <thead>
+              <tr><th>Area</th><th>Phase 1 approach</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Scope</strong></td><td>Reviewer agent first, integrated into existing CI workflows.</td></tr>
+              <tr><td><strong>Goal</strong></td><td>Improve review consistency, surface defects earlier, and generate measurable baseline-vs-delta evidence.</td></tr>
+              <tr><td><strong>Guardrails</strong></td><td>No autonomous merge, no production autonomy, human approval retained at meaningful gates.</td></tr>
+              <tr><td><strong>Reusable outcome</strong></td><td>A client-adaptable review and delivery-control layer that can be rolled into future engagements.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="reuse">
+      <div class="shell reuse-layout">
+        <div class="card reuse-card">
+          <div class="section-header">
+            <h2>Why this matters beyond MiniMed</h2>
+            <p>The business case is not one project. It is carrying a stronger delivery model across TechTorch clients.</p>
+          </div>
+          <ul>
+            <li><strong>Faster engagement setup.</strong> TorchGuard reduces repeated pipeline and review scaffolding work on every new client.</li>
+            <li><strong>Consistent quality controls.</strong> TechTorch can apply a stronger baseline of review, guardrails, and auditability from day one.</li>
+            <li><strong>Less SPOF risk.</strong> Delivery knowledge shifts out of individual engineers and into reusable workflow patterns and configuration.</li>
+            <li><strong>Compounding internal IP.</strong> Each client engagement improves the accelerator rather than starting from scratch.</li>
+            <li><strong>Better positioning.</strong> TechTorch sells not only people and delivery hours, but a repeatable delivery capability.</li>
+          </ul>
+        </div>
+        <div class="metric-stack">
+          <div class="card metric">
+            <div class="label">Strategic identity</div>
+            <div class="value">Reusable accelerator</div>
+            <p>Built once, adapted through configuration, and deployed across multiple TechTorch engagements.</p>
+          </div>
+          <div class="card metric">
+            <div class="label">Proof-point identity</div>
+            <div class="value">MiniMed first</div>
+            <p>MiniMed is the first implementation environment because it gives the most credible evidence, not because TorchGuard stops there.</p>
+          </div>
+          <div class="card metric">
+            <div class="label">Commercial identity</div>
+            <div class="value">Better delivery engine</div>
+            <p>A capability that improves margin, delivery confidence, and differentiation without requiring productisation on day one.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="shell diff-grid">
+        <div class="card diff-card">
+          <h3>Position in the market</h3>
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Their center of gravity</th>
+                <th>TorchGuard angle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Code review tools</strong></td>
+                <td>PR comments and code suggestions</td>
+                <td class="edge">Delivery control + reusable engagement patterns</td>
+              </tr>
+              <tr>
+                <td><strong>Shift-right ops tools</strong></td>
+                <td>Runtime incidents, observability, RCA</td>
+                <td class="edge">Shift-left prevention and release hardening</td>
+              </tr>
+              <tr>
+                <td><strong>Custom in-house pipelines</strong></td>
+                <td>Built separately per company</td>
+                <td class="edge">Reusable accelerator with client adaptation, not reinvention</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card diff-card">
+          <h3>Leadership-safe framing</h3>
+          <ul class="ask-card" style="padding:0; border:none; background:none;">
+            <li><strong>Phase-led investment.</strong> Start narrow, measure outcomes, expand on evidence.</li>
+            <li><strong>Governed automation.</strong> Human gates retained where delivery risk and judgment remain material.</li>
+            <li><strong>Operational first.</strong> The first win is stronger execution, not a speculative product launch.</li>
+            <li><strong>Reusable by design.</strong> MiniMed validates the model; future clients realise the broader return.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="ask">
+      <div class="shell ask-grid">
+        <div class="card ask-card primary">
+          <h3>The ask</h3>
+          <ul>
+            <li><strong>Approve TorchGuard as a TechTorch reusable accelerator initiative</strong>, not a MiniMed-only side project.</li>
+            <li><strong>Fund a 90-day Phase 1</strong> to implement Reviewer on MiniMed and capture baseline-vs-delta evidence.</li>
+            <li><strong>Provide protected capacity</strong> so the work is not constantly pulled back into immediate delivery firefighting.</li>
+            <li><strong>Establish ownership and governance</strong> for the accelerator roadmap, standards, and cross-client rollout path.</li>
+          </ul>
+        </div>
+        <div class="quote">
+          <p><strong>TorchGuard should be positioned as a reusable TechTorch delivery accelerator, with MiniMed as the first validation environment.</strong> That keeps the story grounded in real delivery while preserving the strategic upside across future clients.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>TorchGuard by TechTorch · One-page positioning site</span>
+      <span>Reusable delivery accelerator · MiniMed-first validation model</span>
+    </div>
+  </footer>
+</body>
+</html>
